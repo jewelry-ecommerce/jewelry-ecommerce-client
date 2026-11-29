@@ -121,10 +121,10 @@ export const getCheckoutValidationSchema = (
     // Address validation
     lastName: Yup.string().notRequired(),
     firstName: activeIsAddressSaved ? Yup.string().notRequired() : Yup.string().required("Vui lòng nhập đầy đủ Họ và tên"),
-    provinceCode: (activeIsAddressSaved || isJavaBackend())
+    provinceCode: activeIsAddressSaved
       ? Yup.number().notRequired()
       : Yup.number().required(VALIDATION_MESSAGES.required).min(1, VALIDATION_MESSAGES.required),
-    wardCode: (activeIsAddressSaved || isJavaBackend())
+    wardCode: activeIsAddressSaved
       ? Yup.number().notRequired()
       : Yup.number().required(VALIDATION_MESSAGES.required).min(1, VALIDATION_MESSAGES.required),
     addressLine: activeIsAddressSaved ? Yup.string().notRequired() : Yup.string().required(VALIDATION_MESSAGES.required),
@@ -140,7 +140,7 @@ export const getCheckoutValidationSchema = (
       : Yup.string().notRequired().default(""),
     showVat: Yup.boolean().default(false),
     showNote: Yup.boolean().default(false),
-    provinceName: isJavaBackend() ? Yup.string().required(VALIDATION_MESSAGES.required).default("") : Yup.string().default(""),
-    wardName: isJavaBackend() ? Yup.string().required(VALIDATION_MESSAGES.required).default("") : Yup.string().default(""),
+    provinceName: activeIsAddressSaved ? Yup.string().default("") : Yup.string().required(VALIDATION_MESSAGES.required).default(""),
+    wardName: activeIsAddressSaved ? Yup.string().default("") : Yup.string().required(VALIDATION_MESSAGES.required).default(""),
     saveAddress: Yup.boolean().notRequired(),
   });

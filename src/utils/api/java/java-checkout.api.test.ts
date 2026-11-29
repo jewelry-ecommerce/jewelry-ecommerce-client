@@ -10,7 +10,7 @@ import type { JavaDraft } from "./java-commerce.types";
 function draft(): JavaDraft {
   return { session: { checkoutSessionId: "checkout-1", status: "DRAFT", totalAmount: 0, consentThirdPartySharing: false, shippingAddress: {
     firstName: "Khách", receiverPhone: "0796406514", provinceName: "Hồ Chí Minh", wardName: "Phường 1",
-    addressLine: "12 Đường A", provinceCode: 0, wardCode: 0,
+    addressLine: "12 Đường A", provinceCode: 202, wardCode: 1003580,
   } }, items: [{ skuId: 12, quantity: 2 }], authenticated: false, ownerId: null, expiresAt: Date.now() + 60000 };
 }
 beforeEach(() => {

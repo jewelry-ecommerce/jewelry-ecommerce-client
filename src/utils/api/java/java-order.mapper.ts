@@ -7,6 +7,15 @@ function enumValue<T extends string>(values: T[], value: string): T {
   if (!result) throw new Error("Trạng thái Java chưa được hỗ trợ: " + value);
   return result;
 }
+function locationCode(order: JavaOrder, index: 0 | 1): number | null {
+  const fromSnapshot = index === 0 ? order.shippingAddressSnapshot?.provinceCode : order.shippingAddressSnapshot?.wardCode;
+  if (typeof fromSnapshot === "number" && fromSnapshot > 0) return fromSnapshot;
+  const district = order.shipDistrict ?? "";
+  if (!district.includes(":")) return null;
+  const part = district.split(":", 2)[index];
+  const n = Number(part);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
 export function javaOrderItem(item: JavaOrderLine) {
   return { id: String(item.id), productId: String(item.productId), variationId: String(item.skuId),
     productName: item.name, variationName: [item.sizeLabel, item.metalColorLabel].filter(Boolean).join(' / ') || item.name, skuCode: item.skuCode ?? '', image: item.imageUrl ?? "",
@@ -19,9 +28,11 @@ export function javaOrderView(order: JavaOrder): OrderDetailResponse {
     status: enumValue(Object.values(OrderStatus), order.status), paymentStatus: enumValue(Object.values(PaymentStatus), order.paymentStatus),
     paymentMethod: enumValue(Object.values(PaymentMethod), order.paymentMethod),
     shippingMethod: enumValue(Object.values(ShippingMethod), order.shippingMethod), source: order.source === 'ADMIN' ? OrderSource.MANUAL : OrderSource.WEBSITE,
-    shippingAddressSnapshot: { firstName: order.shipRecipientName, lastName: "", receiverPhone: order.shipPhone,
+    shippingAddressSnapshot: {
+      firstName: order.shipRecipientName, lastName: "", receiverPhone: order.shipPhone,
       provinceName: order.shipProvince, wardName: order.shipWard, addressLine: order.shipAddressLine,
-      provinceCode: null, wardCode: null },
+      provinceCode: locationCode(order, 0), wardCode: locationCode(order, 1),
+    },
     subtotal: String(order.subtotal), discountTotal: String(Number(order.productDiscount) + Number(order.voucherDiscount)),
     taxTotal: "0", shippingFee: String(order.shippingFee), grandTotal: String(order.grandTotal),
     note: order.note ?? "", notePayment: null, errorLog: null, items: order.items.map(javaOrderItem),

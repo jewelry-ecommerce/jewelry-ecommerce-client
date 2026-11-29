@@ -8,14 +8,23 @@ import { javaOrderItem } from "./java-order.mapper";
 import { javaPaymentMethod, payosStartUrl } from "./java-payos.api";
 
 export function javaAddressBody(address: Partial<ShippingAddress>, isDefault = false) {
-  return { recipientName: [address.lastName, address.firstName].filter(Boolean).join(" ").trim(),
-    phone: address.receiverPhone, province: address.provinceName, ward: address.wardName,
-    district: "", addressLine: address.addressLine, isDefault };
+  return {
+    recipientName: [address.lastName, address.firstName].filter(Boolean).join(" ").trim(),
+    phone: address.receiverPhone,
+    province: address.provinceName,
+    ward: address.wardName,
+    provinceCode: Number(address.provinceCode) > 0 ? Number(address.provinceCode) : undefined,
+    wardCode: Number(address.wardCode) > 0 ? Number(address.wardCode) : undefined,
+    addressLine: address.addressLine,
+    isDefault,
+  };
 }
 function guestBody(draft: JavaDraft) {
   const address = draft.session.shippingAddress;
   if (!address?.firstName || !address.receiverPhone || !address.provinceName || !address.wardName || !address.addressLine)
     throw new Error("Điền đầy đủ địa chỉ giao hàng.");
+  if (!(Number(address.provinceCode) > 0) || !(Number(address.wardCode) > 0))
+    throw new Error("Vui lòng chọn Tỉnh/Thành phố và Phường/Xã từ danh mục.");
   return { ...javaAddressBody(address), items: draft.items, paymentMethod: javaPaymentMethod(draft.session.paymentMethod),
     shippingMethod: JAVA_CHECKOUT_POLICY.shippingMethod, voucherCode: draft.session.couponCodes?.[0],
     note: draft.session.note, email: draft.session.contactEmail || undefined };

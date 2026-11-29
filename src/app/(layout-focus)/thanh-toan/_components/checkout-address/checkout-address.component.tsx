@@ -1,6 +1,4 @@
 import React, { useRef, useState } from "react";
-import { isJavaBackend } from "@/utils/config/java-backend.config";
-import { JavaAddressFields } from "@/components/java-address-fields";
 import { Box, Typography, Stack, Link } from "@mui/material";
 import { useFormContext, Controller, useWatch } from "react-hook-form";
 import CheckboxComponent from "@/components/checkbox/checkbox.component";
@@ -17,6 +15,7 @@ import { CheckoutFormValues } from "../checkout.constant";
 import CheckoutAddressFormModal from "./components/checkout-address-form-modal/checkout-address-form-modal.component";
 import { mutate } from "swr";
 import { focusAddressSelectField, useAddressForm } from "@/hooks/address/use-address-form.hook";
+import { isJavaBackend } from "@/utils/config/java-backend.config";
 
 interface CheckoutAddressSectionProps {
   isSaved?: boolean;
@@ -142,8 +141,7 @@ const CheckoutAddressSection = ({
           />
 
           <Box className={classes.gridWrapper}>
-            {isJavaBackend() ? <JavaAddressFields control={control} disabled={readOnly} /> : <>
-<Controller
+            <Controller
               name="provinceCode"
               control={control}
               render={({ field, fieldState }) => (
@@ -203,7 +201,6 @@ const CheckoutAddressSection = ({
                 />
               )}
             />
-</>}
           </Box>
 
           <Controller
