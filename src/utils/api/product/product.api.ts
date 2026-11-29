@@ -4,6 +4,7 @@ import type {
   IProductReviewBatchRequest,
   IProductReviewMyOrdersResponse,
   IProductReviewOrderDetailResponse,
+  IUpdateProductReviewRequest,
   IGetProductReviewsParams,
   IParamsGetProductFilters,
   IParamsGetProducts,
@@ -184,20 +185,151 @@ export const deleteSearchHistoryKeyword = async (keyword: string): Promise<void>
 };
 
 // review
-export const getProductReviews = async (params: IGetProductReviewsParams): Promise<IProductReviewsResponse> =>
-  (await commonAxios.get("review/product-reviews", { params })).data;
+const mapJavaPublicReviews = (rows: unknown, productId: string): IProductReviewsResponse => {
+  const list = (Array.isArray(rows) ? rows : []).map((row) => {
+    const item = row as Record<string, unknown>;
+    const authorName = String(item.authorName ?? "Khách hàng");
+    const isAnonymous = Boolean(item.isAnonymous) || authorName.toLowerCase() === "ẩn danh";
+    return {
+      id: String(item.id),
+      productId: String(item.productId ?? productId),
+      rating: Number(item.rating ?? 0),
+      comment: (item.comment ?? item.content ?? null) as string | null,
+      headline: (item.headline ?? item.title ?? null) as string | null,
+      images: Array.isArray(item.images) ? (item.images as string[]) : [],
+      isAnonymous,
+      status: String(item.status ?? "APPROVED"),
+      createdAt: item.createdAt ? String(item.createdAt) : undefined,
+      createdByUser: isAnonymous
+        ? null
+        : {
+            id: String(item.userId ?? item.id),
+            firstName: authorName,
+            lastName: "",
+            displayName: authorName,
+          },
+      replies: Array.isArray(item.replies)
+        ? (item.replies as IProductReviewsResponse["list"][number]["replies"])
+        : item.adminReply
+          ? [
+              {
+                id: `reply-${item.id}`,
+                reviewId: String(item.id),
+                message: String(item.adminReply),
+                createdByUser: { id: "shop", displayName: "Cửa hàng" },
+              },
+            ]
+          : [],
+    };
+  });
+  return {
+    total: list.length,
+    list,
+    pagination: {
+      total: list.length,
+      currentPage: 1,
+      totalPage: 1,
+      hasNextPage: false,
+      hasPreviousPage: false,
+      nextPage: false,
+      previousPage: false,
+    },
+  };
+};
 
-export const getProductReviewMyOrders = async (params?: IGetProductReviewMyOrdersParams): Promise<IProductReviewMyOrdersResponse> =>
-  (await authAxios.get("review/product-reviews/my/orders", { params })).data;
+export const getProductReviews = async (params: IGetProductReviewsParams): Promise<IProductReviewsResponse> => {
+  if (isJavaBackend()) {
+    const rows = (await commonAxios.get(`storefront/product/reviews/product/${params.productId}`)).data;
+    const mapped = mapJavaPublicReviews(rows, params.productId);
+    if (params.rating) {
+      const filtered = mapped.list.filter((item) => item.rating === params.rating);
+      return { ...mapped, total: filtered.length, list: filtered, pagination: { ...mapped.pagination!, total: filtered.length } };
+    }
+    return mapped;
+  }
+  return (await commonAxios.get("review/product-reviews", { params })).data;
+};
 
-export const getProductReviewOrderByOrderId = async (orderId: string): Promise<IProductReviewOrderDetailResponse> =>
-  (await authAxios.get(`review/product-reviews/order/${orderId}`)).data;
+export const getProductReviewMyOrders = async (params?: IGetProductReviewMyOrdersParams): Promise<IProductReviewMyOrdersResponse> => {
+  if (isJavaBackend()) {
+    const rows = (await authAxios.get("storefront/product/reviews/my/orders", { params })).data;
+    const list = (Array.isArray(rows) ? rows : []).map((row) => ({
+      orderId: String((row as { orderId?: string }).orderId ?? ""),
+    })).filter((item) => item.orderId);
+    return { total: list.length, list };
+  }
+  return (await authAxios.get("review/product-reviews/my/orders", { params })).data;
+};
 
-export const postProductReviewBatch = async (payload: IProductReviewBatchRequest): Promise<void> =>
-  (await authAxios.post("review/product-reviews/batch", payload)).data;
+export const getProductReviewOrderByOrderId = async (orderId: string): Promise<IProductReviewOrderDetailResponse> => {
+  if (isJavaBackend()) {
+    return (await authAxios.get(`storefront/product/reviews/order/${orderId}`)).data;
+  }
+  return (await authAxios.get(`review/product-reviews/order/${orderId}`)).data;
+};
 
-export const getProductReviewStats = async (productId: string): Promise<IProductReviewStatsResponse> =>
-  (await commonAxios.get(`review/product-reviews/stats/${productId}`)).data;
+export const postProductReviewBatch = async (payload: IProductReviewBatchRequest): Promise<void> => {
+  if (isJavaBackend()) {
+    await authAxios.post("storefront/product/reviews/batch", payload);
+    return;
+  }
+  await authAxios.post("review/product-reviews/batch", payload);
+};
+
+export const updateProductReview = async (reviewId: string, payload: IUpdateProductReviewRequest): Promise<void> => {
+  if (isJavaBackend()) {
+    await authAxios.put(`storefront/product/reviews/${reviewId}`, payload);
+    return;
+  }
+  await authAxios.put(`review/product-reviews/${reviewId}`, payload);
+};
+
+export const deleteProductReview = async (reviewId: string): Promise<void> => {
+  if (isJavaBackend()) {
+    await authAxios.delete(`storefront/product/reviews/${reviewId}`);
+    return;
+  }
+  await authAxios.delete(`review/product-reviews/${reviewId}`);
+};
+
+export const replyProductReview = async (reviewId: string, message: string): Promise<void> => {
+  if (isJavaBackend()) {
+    await authAxios.post(`storefront/product/reviews/${reviewId}/replies`, { message });
+    return;
+  }
+  await authAxios.post(`review/product-reviews/${reviewId}/replies`, { message });
+};
+
+export const updateProductReviewReply = async (reviewId: string, replyId: string, message: string): Promise<void> => {
+  if (isJavaBackend()) {
+    await authAxios.put(`storefront/product/reviews/${reviewId}/replies/${replyId}`, { message });
+    return;
+  }
+  await authAxios.put(`review/product-reviews/${reviewId}/replies/${replyId}`, { message });
+};
+
+export const deleteProductReviewReply = async (reviewId: string, replyId: string): Promise<void> => {
+  if (isJavaBackend()) {
+    await authAxios.delete(`storefront/product/reviews/${reviewId}/replies/${replyId}`);
+    return;
+  }
+  await authAxios.delete(`review/product-reviews/${reviewId}/replies/${replyId}`);
+};
+
+export const getProductReviewStats = async (productId: string): Promise<IProductReviewStatsResponse> => {
+  if (isJavaBackend()) {
+    const summary = (await commonAxios.get(`storefront/product/reviews/product/${productId}/summary`)).data as {
+      averageRating?: number;
+      totalReviews?: number;
+    };
+    return {
+      averageRating: Number(summary.averageRating ?? 0),
+      totalReviews: Number(summary.totalReviews ?? 0),
+      ratingBreakdown: {},
+    };
+  }
+  return (await commonAxios.get(`review/product-reviews/stats/${productId}`)).data;
+};
 
 export const getVariationCards = async (payload: IVariationCardsRequest): Promise<IVariationCardsResponse> =>
   (await commonAxios.post("catalog/variations/cards", payload)).data;

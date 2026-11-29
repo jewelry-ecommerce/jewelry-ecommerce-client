@@ -80,7 +80,7 @@ function OrderExchangePage() {
     isLoading,
     error,
   } = useSWR<OrderDetailResponse | null>(
-    orderCode && isHydrated ? `order/${orderCode}/exchange?source=${source ?? ""}` : null,
+    orderCode && isHydrated ? `order/${orderCode}/exchange?source=${source ?? ""}&phone=${trackingPhone ?? ""}` : null,
     async () => {
       if (source === "tracking") return await postOrderLookupByOrderCode(orderCode!, trackingPhone || "");
       return await getOrderMeByOrderCode(orderCode!);

@@ -17,6 +17,7 @@ import useOrderActions from "@/hooks/use-order-actions.hook";
 import { useOrderReturnCancelConfirm } from "@/app/(layout-main)/don-hang/chi-tiet/_hooks/use-order-return-cancel-confirm.hook";
 import { useOrderCancelConfirm } from "@/hooks/use-order-cancel-confirm.hook";
 import { useOrderReturnRequestNavigation } from "@/hooks/order/use-order-return-request-navigation.hook";
+import { useOrderDetailRoute } from "@/hooks/order/use-order-detail-route.hook";
 import { getPreOrderDetailLookupCode, isPreOrderOrder } from "@/utils/api/pre-order/pre-order-order.util";
 
 export interface OrderDetailViewProps {
@@ -40,6 +41,7 @@ const OrderDetailView = ({
 }: OrderDetailViewProps) => {
   const { classes } = useStyles();
   const searchParams = useSearchParams();
+  const { source, trackingPhone } = useOrderDetailRoute();
   const orderCode = order.orderCode;
   const returnDetailSearchQuery = searchParams.toString();
   const isPreOrder = isPreOrderOrder(order);
@@ -50,7 +52,10 @@ const OrderDetailView = ({
   const { cancelOrderConfirmOpen, openCancelOrderConfirm, closeCancelOrderConfirm, confirmCancelOrder, isCancellingOrder } =
     useOrderCancelConfirm();
   const { returnExchangeModalOpen, openReturnExchangeModal, closeReturnExchangeModal, handleSelectReturnOption } =
-    useOrderReturnRequestNavigation(orderCode, returnDetailSearchQuery);
+    useOrderReturnRequestNavigation(orderCode, returnDetailSearchQuery, {
+      source,
+      trackingPhone,
+    });
 
   const {
     handleOrderAction,

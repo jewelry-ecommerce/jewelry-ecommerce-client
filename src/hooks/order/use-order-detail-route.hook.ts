@@ -20,17 +20,18 @@ export function useOrderDetailRoute(): UseOrderDetailRouteResult {
   const [context, setContext] = useState<OrderDetailContext | null>(null);
   const [isHydrated, setIsHydrated] = useState(false);
 
+  const sourceFromQuery = searchParams.get("source");
+  const phoneFromQuery = searchParams.get("phone")?.trim() || null;
+  const queryOrderCode = searchParams.get("orderCode")?.trim() || null;
+
   useEffect(() => {
     setContext(readOrderDetailContext());
     setIsHydrated(true);
-  }, []);
+  }, [queryOrderCode, sourceFromQuery, phoneFromQuery]);
 
-  const queryOrderCode = searchParams.get("orderCode")?.trim() || null;
   const orderCode = context?.orderCode ?? queryOrderCode;
-
-  const sourceFromQuery = searchParams.get("source");
   const source = context?.source ?? (sourceFromQuery === "tracking" ? "tracking" : sourceFromQuery);
-  const trackingPhone = context?.trackingPhone ?? searchParams.get("phone");
+  const trackingPhone = context?.trackingPhone ?? phoneFromQuery;
 
   return {
     orderCode,

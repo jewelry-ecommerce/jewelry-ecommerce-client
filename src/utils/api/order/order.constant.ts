@@ -195,7 +195,7 @@ export const ORDER_DISPLAY_ACTION_LABELS: Record<OrderDisplayActionType, string>
   CANCEL: "Hủy đơn",
   COMPLETE: "Hoàn tất đơn hàng",
   WRITE_REVIEW: "Viết đánh giá",
-  VIEW_REVIEW: "Xem đánh giá",
+  VIEW_REVIEW: "Quản lý đánh giá",
   REPURCHASE: "Mua lại",
   RETURN: "Đổi trả / hoàn tiền",
   VIEW_RETURN_EXCHANGE: "Xem chi tiết",

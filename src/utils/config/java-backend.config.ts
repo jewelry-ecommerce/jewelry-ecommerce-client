@@ -25,6 +25,8 @@ export function javaApiPath(path: string): string {
     'order/orders/me': 'storefront/order',
     'order/order-returns/client': 'storefront/order-returns',
     'order/orders/fee/calculate': 'storefront/shipping/ghn/fee',
+    'review/product-reviews/my/orders': 'storefront/product/reviews/my/orders',
+    'review/product-reviews/batch': 'storefront/product/reviews/batch',
   };
   if (aliases[normalized]) return aliases[normalized];
   for (const [prefix, target] of [
@@ -36,6 +38,7 @@ export function javaApiPath(path: string): string {
     ['catalog/products/', 'storefront/product/'], ['cms/storefront/pages/', 'storefront/cms/pages/'],
     ['banner/storefront/placements/', 'storefront/banner/placements/'], ['customer-requests/', 'storefront/customer-request/'],
     ['order/order-returns/client/', 'storefront/order-returns/'],
+    ['review/product-reviews/order/', 'storefront/product/reviews/order/'],
   ]) if (normalized.startsWith(prefix)) return target + normalized.slice(prefix.length);
   return normalized;
 }

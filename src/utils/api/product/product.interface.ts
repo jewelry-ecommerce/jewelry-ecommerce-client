@@ -636,6 +636,17 @@ export interface IProductReviewMyOrdersResponse {
   list: IProductReviewMyOrderListItem[];
 }
 
+export interface IProductReviewThreadReply {
+  id: string;
+  reviewId: string;
+  authorType: "CUSTOMER" | "ADMIN" | string;
+  authorUserId?: string | null;
+  authorName?: string;
+  message: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export interface IProductReviewOrderItem {
   id: string;
   productId: string;
@@ -648,6 +659,16 @@ export interface IProductReviewOrderItem {
   status: string;
   createdAt?: string;
   updatedAt?: string;
+  replies?: IProductReviewThreadReply[];
+  canCustomerReply?: boolean;
+}
+
+export interface IUpdateProductReviewRequest {
+  rating?: number;
+  headline?: string;
+  comment?: string;
+  images?: string[];
+  isAnonymous?: boolean;
 }
 
 export interface IProductReviewOrderDetailResponse {

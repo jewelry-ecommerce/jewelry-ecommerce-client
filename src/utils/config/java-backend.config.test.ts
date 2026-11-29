@@ -32,6 +32,9 @@ describe("Java contract transport", () => {
     ["order/orders/fee/calculate", "storefront/shipping/ghn/fee"],
     ["iam/location/provinces", "storefront/location/provinces"],
     ["iam/location/provinces/202/wards", "storefront/location/provinces/202/wards"],
+    ["review/product-reviews/my/orders", "storefront/product/reviews/my/orders"],
+    ["review/product-reviews/batch", "storefront/product/reviews/batch"],
+    ["review/product-reviews/order/42", "storefront/product/reviews/order/42"],
   ])("maps %s without duplicating storefront", (source, target) => {
     expect(javaApiPath(source)).toBe(target);
     expect(javaApiPath(target)).toBe(target);

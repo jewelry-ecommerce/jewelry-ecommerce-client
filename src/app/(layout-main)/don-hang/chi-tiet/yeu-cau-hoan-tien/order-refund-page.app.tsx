@@ -78,10 +78,13 @@ function OrderRefundPage() {
     data: order,
     isLoading,
     error,
-  } = useSWR<OrderDetailResponse | null>(orderCode && isHydrated ? `order/${orderCode}/refund?source=${source ?? ""}` : null, async () => {
-    if (source === "tracking") return await postOrderLookupByOrderCode(orderCode!, trackingPhone || "");
-    return await getOrderMeByOrderCode(orderCode!);
-  });
+  } = useSWR<OrderDetailResponse | null>(
+    orderCode && isHydrated ? `order/${orderCode}/refund?source=${source ?? ""}&phone=${trackingPhone ?? ""}` : null,
+    async () => {
+      if (source === "tracking") return await postOrderLookupByOrderCode(orderCode!, trackingPhone || "");
+      return await getOrderMeByOrderCode(orderCode!);
+    },
+  );
 
   const handleDraftRestore = useCallback((hydration: OrderReturnDraftHydration) => {
     setCurrentStep(hydration.currentStep);
