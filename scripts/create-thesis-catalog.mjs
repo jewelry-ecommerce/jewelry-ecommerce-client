@@ -111,22 +111,29 @@ async function ensureProduct(group, category, style, index) {
     occasion: 'Hằng ngày, quà tặng, sự kiện nhẹ',
     unitOfMeasure: group.unit,
     thumbnailUrl: photos[0],
-    metaTitle: fullName,
-    metaDescription: 'Mua ' + fullName + ' bạc/hợp kim tại Jewelry Ecommerce.',
     productInfos: [
       { title: 'Thông tin sản phẩm', description: '<p>Mã SPU ' + code + '. Chất liệu ' + material + '. Dữ liệu minh họa đồ án.</p>', sortOrder: 0 },
       { title: 'Bảo quản', description: '<p>Giữ khô ráo, tránh hóa chất, lau nhẹ bằng khăn mềm.</p>', sortOrder: 1 },
     ],
-    variants: optionSlice.map((label, variant) => ({
-      skuCode: code + '-V' + (variant + 1),
-      name: fullName + ' - ' + label,
-      material,
-      metalColorLabel: label,
-      sizeLabel: group.code === 'RING' ? String(12 + (index % 5)) : 'Tiêu chuẩn',
-      listPrice: price + variant * THESIS_POLICY.variantPriceStep,
-      onHand: THESIS_POLICY.inventory + variant * 2,
-      isDefault: variant === 0,
-    })),
+    variants: optionSlice.map((label, variant) => {
+      const salePrice = price + variant * THESIS_POLICY.variantPriceStep;
+      const listPrice = Math.round((salePrice * 1.2) / 1000) * 1000;
+      return {
+        skuCode: code + '-V' + (variant + 1),
+        name: fullName + ' - ' + label,
+        material,
+        metalColorLabel: label,
+        sizeLabel: group.code === 'RING' ? String(12 + (index % 5)) : 'Tiêu chuẩn',
+        salePrice,
+        listPrice,
+        costPrice: Math.round((salePrice * 0.55) / 1000) * 1000,
+        onHand: THESIS_POLICY.inventory + variant * 2,
+        isDefault: variant === 0,
+      };
+    }),
+    metaTitle: fullName,
+    metaDescription: 'Mua ' + fullName + ' bạc/hợp kim tại Jewelry Ecommerce.',
+    metaKeywords: [fullName, 'trang sức bạc', material, THESIS_POLICY.brand].join(', '),
   });
 
   for (const [variantIndex, sku] of product.skus.entries()) {
