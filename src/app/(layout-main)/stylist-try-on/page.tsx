@@ -10,8 +10,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const host = (await headers()).get("host");
   return createPageMetadata({
     path: "/stylist-try-on",
-    title: `Đeo thử trang sức | ${siteConfig.name}`,
-    description: `Tải ảnh vùng đeo và xem vài mẫu minh họa từ catalog ${siteConfig.name} trước khi mua.`,
+    title: `AI Stylist | ${siteConfig.name}`,
+    description: `AI Stylist — tải ảnh vùng đeo và xem mẫu minh họa từ catalog ${siteConfig.name} trước khi mua.`,
     image: getSharedSeoImage(host),
   });
 }

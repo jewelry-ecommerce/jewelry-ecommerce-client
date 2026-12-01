@@ -59,7 +59,7 @@ const StylistHistoryApp = () => {
   }, [isAuthResolved, isLogin]);
 
   return (
-    <AiPageFrame currentLabel="Lịch sử gợi ý" title="Lịch sử gợi ý" parent={{ label: "Gợi ý trang sức", href: "/stylist" }}>
+    <AiPageFrame title="Lịch sử gợi ý">
       {!isAuthResolved || !isLogin ? <Typography>Đang chuyển tới đăng nhập...</Typography> : null}
       {isLogin && status === "loading" ? <Typography>Đang tải lịch sử...</Typography> : null}
       {isLogin && status === "error" ? (

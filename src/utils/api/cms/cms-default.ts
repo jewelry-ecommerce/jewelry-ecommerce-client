@@ -53,7 +53,7 @@ export const getCmsDefaults = (brandNameOverride?: string) => {
             { label: "Hướng dẫn mua hàng & thanh toán", url: "/huong-dan-mua-hang-thanh-toan", orderIndex: 5 },
             { label: "Hướng dẫn đổi hàng/hoàn tiền", url: "/huong-dan-doi-hang-hoan-tien", orderIndex: 6 },
             { label: "Cá nhân hóa & quà tặng", url: "/ca-nhan-hoa-qua-tang", orderIndex: 7 },
-            { label: "Gợi ý chọn trang sức", url: "/stylist", orderIndex: 8 },
+            { label: "AI Stylist", url: "/stylist-try-on", orderIndex: 8 },
           ],
         },
         {
@@ -105,7 +105,7 @@ export const getCmsDefaults = (brandNameOverride?: string) => {
                 { label: "Hướng dẫn mua hàng & thanh toán", url: "/huong-dan-mua-hang-thanh-toan", orderIndex: 5 },
                 { label: "Hướng dẫn đổi hàng/hoàn tiền", url: "/huong-dan-doi-hang-hoan-tien", orderIndex: 6 },
                 { label: "Cá nhân hóa & quà tặng", url: "/ca-nhan-hoa-qua-tang", orderIndex: 7 },
-                { label: "Gợi ý chọn trang sức", url: "/stylist", orderIndex: 8 },
+                { label: "AI Stylist", url: "/stylist-try-on", orderIndex: 8 },
               ],
             },
             {

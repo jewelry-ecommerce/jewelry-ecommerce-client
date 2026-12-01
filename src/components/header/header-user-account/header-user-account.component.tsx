@@ -135,8 +135,8 @@ const HeaderUserAccount = ({ user, anchorElUser, setAnchorElUser, isUserDrawerOp
             >
               Đăng ký
             </Box>
-            <Box component="button" className={classes.userPopupButton} onClick={() => { setAnchorElUser(null); router.push("/stylist"); }}>
-              Gợi ý chọn trang sức
+            <Box component="button" className={classes.userPopupButton} onClick={() => { setAnchorElUser(null); router.push("/stylist-try-on"); }}>
+              AI Stylist
             </Box>
           </Stack>
           <Typography className={classes.userPopupText}>Rất nhiều đặc quyền và quyền lợi mua sắm đang chờ bạn</Typography>

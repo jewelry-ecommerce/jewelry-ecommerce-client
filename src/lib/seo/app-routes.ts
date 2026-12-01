@@ -27,6 +27,7 @@ export const APP_STATIC_PATHS = [
   "/tim-kiem",
   "/tra-cuu-don-hang",
   "/stylist",
+  "/stylist-try-on",
   "/stylist/lich-su",
   "/trang-thai-thanh-toan",
   "/ve-chung-toi",
