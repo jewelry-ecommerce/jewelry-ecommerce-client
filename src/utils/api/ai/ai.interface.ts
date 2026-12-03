@@ -94,6 +94,8 @@ export type AiTryOnVariant = {
   productName: string;
   productSlug: string | null;
   productThumbnailUrl: string | null;
+  /** URL GLB/glTF trên CDN — optional; thiếu thì FE dùng demo torus. */
+  model3dUrl: string | null;
   price: number | null;
   categoryName: string | null;
 };

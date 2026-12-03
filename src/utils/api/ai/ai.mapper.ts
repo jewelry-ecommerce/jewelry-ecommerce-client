@@ -233,6 +233,7 @@ const mapTryOnVariant = (row: Record<string, unknown>): AiTryOnVariant | null =>
     productName,
     productSlug: readNullableString(row, "productSlug"),
     productThumbnailUrl: readNullableString(row, "productThumbnailUrl"),
+    model3dUrl: readNullableString(row, "model3dUrl"),
     price: readNumber(row, "price"),
     categoryName: readNullableString(row, "categoryName"),
   };

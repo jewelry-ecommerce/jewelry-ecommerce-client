@@ -17,6 +17,7 @@ import { Image01 } from "@untitledui/icons";
 import Link from "next/link";
 import type { ChangeEvent } from "react";
 import { useMemo, useRef, useState } from "react";
+import Stylist3dViewerDialog from "./stylist-3d-viewer.dialog";
 
 type Status = "idle" | "loading" | "ready" | "rejected" | "error";
 
@@ -26,7 +27,7 @@ const MAX_BYTES = 5 * 1024 * 1024;
 const STEPS = [
   { step: "01", title: "Tải ảnh vùng đeo", detail: "Ảnh rõ, đủ sáng — tay, cổ tay, cổ hoặc tai." },
   { step: "02", title: "AI gợi ý từ hàng đang bán", detail: "Hệ thống nhận diện vùng đeo và đề xuất vài món trong catalog." },
-  { step: "03", title: "Xem ảnh gợi ý & mua", detail: "Bấm vào sản phẩm để xem chi tiết và đặt hàng như bình thường." },
+  { step: "03", title: "Xem ảnh AI, xoay 3D & mua", detail: "Ảnh minh họa AI + nút Xem 3D (model sản phẩm). Mua vẫn qua trang sản phẩm." },
 ];
 
 const REGIONS = [
@@ -43,9 +44,11 @@ const CONTROL_HEIGHT = 50;
 const VariantCard = ({
   item,
   onOpenZoom,
+  onOpen3d,
 }: {
   item: AiTryOnVariant;
   onOpenZoom: () => void;
+  onOpen3d: () => void;
 }) => {
   const fallback = useProductDefaultImage();
   const href = item.productSlug
@@ -97,13 +100,23 @@ const VariantCard = ({
       <Typography sx={{ ...TYPOGRAPHY_STYLES.base.medium, color: AI_UI.primary }}>
         {item.price == null ? "Chưa có giá" : formatPrice(item.price)}
       </Typography>
-      <ButtonComponent
-        component={Link}
-        href={href}
-        variant="outlined"
-        content="Xem sản phẩm"
-        sx={{ mt: "auto", borderColor: AI_UI.primary, color: AI_UI.primary }}
-      />
+      <Stack direction="row" sx={{ gap: "8px", mt: "auto" }}>
+        {item.model3dUrl ? (
+          <ButtonComponent
+            variant="outlined"
+            content="Xem 3D"
+            onClick={onOpen3d}
+            sx={{ flex: 1, borderColor: AI_UI.primary, color: AI_UI.primary }}
+          />
+        ) : null}
+        <ButtonComponent
+          component={Link}
+          href={href}
+          variant="outlined"
+          content="Mua"
+          sx={{ flex: 1, borderColor: AI_UI.primary, color: AI_UI.primary }}
+        />
+      </Stack>
     </Stack>
   );
 };
@@ -220,6 +233,7 @@ const StylistTryOnApp = () => {
   const [result, setResult] = useState<AiTryOnResponse | null>(null);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [zoomIndex, setZoomIndex] = useState(0);
+  const [viewer3d, setViewer3d] = useState<AiTryOnVariant | null>(null);
 
   const zoomImages = useMemo(() => {
     if (!result?.variants.length) return [];
@@ -380,6 +394,7 @@ const StylistTryOnApp = () => {
                   setZoomIndex(index);
                   setZoomOpen(true);
                 }}
+                onOpen3d={() => setViewer3d(item)}
               />
             ))}
           </Box>
@@ -392,6 +407,13 @@ const StylistTryOnApp = () => {
         initialIndex={zoomIndex}
         productName={result?.variants[zoomIndex]?.productName || "Ảnh AI Stylist"}
         images={zoomImages}
+      />
+
+      <Stylist3dViewerDialog
+        open={Boolean(viewer3d)}
+        onClose={() => setViewer3d(null)}
+        productName={viewer3d?.productName || "Sản phẩm"}
+        modelUrl={viewer3d?.model3dUrl}
       />
     </AiPageFrame>
   );
